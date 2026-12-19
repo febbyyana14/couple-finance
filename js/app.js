@@ -838,6 +838,12 @@
           '<div class="form-group"><label class="form-label" for="dca-tgl">Tanggal</label><input id="dca-tgl" type="date" class="form-input" value="' + esc(item.Tanggal || hariIni()) + '" /></div>' +
           '<div class="form-group"><label class="form-label" for="dca-ticker">Ticker / Kode Aset</label><input id="dca-ticker" type="text" class="form-input" value="' + esc(defTicker) + '" placeholder="ANTAM / BBCA / BTC" style="text-transform:uppercase" /></div>' +
         '</div>' +
+        '<div class="form-group" style="margin-bottom:0"><label class="form-label">Cara Input Harga</label>' +
+          '<div class="segmented-control" id="dca-mode-seg">' +
+            '<button type="button" class="seg-btn ' + ((editItem || curAset === 'Saham') ? 'active' : '') + '" data-mode="satuan">Harga Satuan (per Unit)</button>' +
+            '<button type="button" class="seg-btn ' + ((!editItem && curAset !== 'Saham') ? 'active' : '') + '" data-mode="total">Total Rupiah Dibayar</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="form-grid-3">' +
           '<div class="form-group"><label class="form-label" id="dca-unit-lbl" for="dca-unit">Jumlah (Lot)</label><input id="dca-unit" type="number" step="any" min="0" class="form-input tabular-nums" placeholder="1" value="' + esc(item.JumlahUnit || '') + '" /></div>' +
           '<div class="form-group"><label class="form-label" id="dca-harga-lbl" for="dca-harga">Harga / Lembar (Rp)</label><input id="dca-harga" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" placeholder="10.000" value="' + esc(formatRibuanInput(item.HargaSatuan || '')) + '" /></div>' +
@@ -862,35 +868,57 @@
       '<button type="button" class="btn btn-secondary" id="dca-batal">Batal</button>' +
       '<button type="button" class="btn btn-primary" id="dca-simpan">' + (editItem ? 'Simpan Perubahan' : 'Simpan Investasi') + '</button>', true);
 
+    var curModeHarga = (editItem || curAset === 'Saham') ? 'satuan' : 'total';
+    function resolveHargaSatuan(u, rawVal) {
+      var ef = global.CFLogic.unitEfektif(curAset, u);
+      if (curModeHarga === 'total') {
+        return ef > 0 ? Math.round(rawVal / ef) : 0;
+      }
+      return rawVal;
+    }
+
     function updateLabelsAndPreview() {
       var uLbl = $('#dca-unit-lbl'), hLbl = $('#dca-harga-lbl'), tick = $('#dca-ticker');
       if (curAset === 'Saham') {
         uLbl.textContent = 'Jumlah (Lot, 1 Lot = 100 lbr)';
-        hLbl.textContent = 'Harga / Lembar (Rp)';
+        hLbl.textContent = curModeHarga === 'total' ? 'Total Uang Saham (Rp)' : 'Harga / Lembar (Rp)';
       } else if (curAset === 'BTC') {
         uLbl.textContent = 'Jumlah BTC (hingga 8 desimal)';
-        hLbl.textContent = 'Harga / 1 BTC (Rp)';
+        hLbl.textContent = curModeHarga === 'total' ? 'Total Rupiah BTC (Rp)' : 'Harga / 1 BTC (Rp)';
         if (!tick.value || tick.value === 'BBCA' || tick.value === 'ANTAM') tick.value = 'BTC';
       } else {
         uLbl.textContent = 'Berat Emas (gram)';
-        hLbl.textContent = 'Harga / Gram (Rp)';
+        hLbl.textContent = curModeHarga === 'total' ? 'Total Rupiah Emas (Rp)' : 'Harga / Gram (Rp)';
         if (!tick.value || tick.value === 'BBCA' || tick.value === 'BTC') tick.value = 'ANTAM';
       }
       var u = Number($('#dca-unit').value) || 0;
-      var h = parseUang($('#dca-harga').value) || 0;
+      var rawVal = parseUang($('#dca-harga').value) || 0;
+      var h = resolveHargaSatuan(u, rawVal);
       var fee = parseUang($('#dca-fee').value) || 0;
       var ef = global.CFLogic.unitEfektif(curAset, u);
       var tot = global.CFLogic.hitungNominalDCA(curAset, curAksi, u, h, fee);
       var ket = curAset === 'Saham' ? (u + ' Lot × 100 = ' + ef + ' lembar') : (global.CFLogic.formatUnit(curAset, u));
       $('#dca-formula-preview').innerHTML =
-        'Unit Efektif: <b>' + esc(ket) + '</b> • Rumus ' + curAksi + ': <b>' + esc(global.CFLogic.formatIDR(tot)) + '</b>';
+        'Unit: <b>' + esc(ket) + '</b> &bull; Harga Satuan: <b>' + esc(global.CFLogic.formatIDR(h)) + '</b> &bull; Total ' + curAksi + ': <b>' + esc(global.CFLogic.formatIDR(tot)) + '</b>';
     }
+
+    $$('#dca-mode-seg .seg-btn').forEach(function (b) {
+      b.onclick = function () {
+        curModeHarga = b.getAttribute('data-mode');
+        $$('#dca-mode-seg .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+        updateLabelsAndPreview();
+      };
+    });
 
     $$('#dca-aset-seg .seg-btn').forEach(function (b) {
       b.onclick = function () {
         curAset = b.getAttribute('data-aset');
         $$('#dca-aset-seg .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
         if (curAset === 'Saham' && ($('#dca-ticker').value === 'ANTAM' || $('#dca-ticker').value === 'BTC')) $('#dca-ticker').value = 'BBCA';
+        if (!editItem) {
+          curModeHarga = curAset === 'Saham' ? 'satuan' : 'total';
+          $$('#dca-mode-seg .seg-btn').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-mode') === curModeHarga); });
+        }
         updateLabelsAndPreview();
       };
     });
@@ -901,17 +929,18 @@
         updateLabelsAndPreview();
       };
     });
-    ['#dca-unit', '#dca-harga', '#dca-fee'].forEach(function (id) { $(id).oninput = updateLabelsAndPreview; });
+    ['#dca-unit', '#dca-harga', '#dca-fee'].forEach(function (id) { $(id).addEventListener('input', updateLabelsAndPreview); });
     updateLabelsAndPreview();
 
     $('#dca-batal').onclick = tutupModal;
     $('#dca-simpan').onclick = function () {
       var u = Number($('#dca-unit').value);
-      var h = parseUang($('#dca-harga').value);
+      var rawVal = parseUang($('#dca-harga').value);
+      var h = resolveHargaSatuan(u, rawVal);
       var ticker = String($('#dca-ticker').value || '').trim().toUpperCase();
       if (!ticker) return toast('Ticker aset wajib diisi.', 'error');
       if (!u || u <= 0) return toast('Jumlah unit harus lebih dari 0.', 'error');
-      if (!h || h <= 0) return toast('Harga satuan harus lebih dari 0.', 'error');
+      if (!h || h <= 0) return toast('Harga / nominal harus lebih dari 0.', 'error');
       var btn = $('#dca-simpan');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
       global.T('dca.simpan', {
