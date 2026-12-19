@@ -896,10 +896,24 @@
         : ('Unit: <b>' + esc(ket) + '</b> &bull; Harga Satuan: <b>' + esc(global.CFLogic.formatIDR(h)) + '</b> &bull; Total ' + curAksi + ': <b>' + esc(global.CFLogic.formatIDR(Math.max(0, tot))) + '</b>');
     }
 
+    var hargaEditedManual = Boolean(editItem);
+    function autoFillHargaPasar() {
+      if (editItem || curModeHarga !== 'satuan' || hargaEditedManual) return;
+      var tick = String($('#dca-ticker').value || '').trim().toUpperCase();
+      if (!tick) return;
+      var match = ((bundle && bundle.hargaPasar) || []).find(function (hp) {
+        return hp.Aset === curAset && String(hp.Ticker || '').toUpperCase() === tick && Number(hp.HargaTerkini) > 0;
+      });
+      if (match) {
+        $('#dca-harga').value = formatRibuanInput(match.HargaTerkini);
+      }
+    }
+
     $$('#dca-mode-seg .seg-btn').forEach(function (b) {
       b.onclick = function () {
         curModeHarga = b.getAttribute('data-mode');
         $$('#dca-mode-seg .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+        if (curModeHarga === 'satuan' && !$('#dca-harga').value) autoFillHargaPasar();
         updateLabelsAndPreview();
       };
     });
@@ -912,6 +926,9 @@
         if (!editItem) {
           curModeHarga = curAset === 'Saham' ? 'satuan' : 'total';
           $$('#dca-mode-seg .seg-btn').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-mode') === curModeHarga); });
+          hargaEditedManual = false;
+          if (curModeHarga === 'satuan') autoFillHargaPasar();
+          else $('#dca-harga').value = '';
         }
         updateLabelsAndPreview();
       };
@@ -923,7 +940,16 @@
         updateLabelsAndPreview();
       };
     });
+    $('#dca-harga').addEventListener('input', function () { hargaEditedManual = true; });
+    $('#dca-ticker').addEventListener('input', function () {
+      if (!editItem && curModeHarga === 'satuan') {
+        hargaEditedManual = false;
+        autoFillHargaPasar();
+      }
+      updateLabelsAndPreview();
+    });
     ['#dca-unit', '#dca-harga', '#dca-fee'].forEach(function (id) { $(id).addEventListener('input', updateLabelsAndPreview); });
+    autoFillHargaPasar();
     updateLabelsAndPreview();
 
     $('#dca-batal').onclick = tutupModal;
