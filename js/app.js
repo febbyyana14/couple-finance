@@ -891,9 +891,8 @@
       var ef = global.CFLogic.unitEfektif(curAset, u);
       var tot = (curAset === 'BTC' || curModeHarga === 'total') ? (rawVal + (curAksi === 'Beli' ? fee : -fee)) : global.CFLogic.hitungNominalDCA(curAset, curAksi, u, h, fee);
       var ket = curAset === 'Saham' ? (u + ' Lot × 100 = ' + ef + ' lembar') : (global.CFLogic.formatUnit(curAset, u));
-      $('#dca-formula-preview').innerHTML = curAset === 'BTC'
-        ? ('Unit: <b>' + esc(ket) + '</b> &bull; Total ' + curAksi + ': <b>' + esc(global.CFLogic.formatIDR(Math.max(0, tot))) + '</b>')
-        : ('Unit: <b>' + esc(ket) + '</b> &bull; Harga Satuan: <b>' + esc(global.CFLogic.formatIDR(h)) + '</b> &bull; Total ' + curAksi + ': <b>' + esc(global.CFLogic.formatIDR(Math.max(0, tot))) + '</b>');
+      $('#dca-formula-preview').innerHTML =
+        'Unit: <b>' + esc(ket) + '</b> &bull; Harga Satuan: <b>' + esc(global.CFLogic.formatIDR(h)) + '</b> &bull; Total ' + curAksi + ': <b>' + esc(global.CFLogic.formatIDR(Math.max(0, tot))) + '</b>';
     }
 
     var hargaEditedManual = Boolean(editItem);
@@ -2208,7 +2207,7 @@
                       '<td><span class="badge ' + (tx.Aksi === 'Beli' ? 'badge-beli' : 'badge-jual') + '">' + esc(tx.Aksi) + '</span></td>' +
                       '<td><b>' + esc(tx.Ticker) + '</b> <span class="card-subtitle">(' + esc(tx.Aset) + ')</span></td>' +
                       '<td class="num-right tabular-nums">' + esc(global.CFLogic.formatUnit(tx.Aset, tx.JumlahUnit)) + '</td>' +
-                      '<td class="num-right tabular-nums">' + (tx.Aset === 'BTC' ? '-' : esc(global.CFLogic.formatIDR(tx.HargaSatuan))) + '</td>' +
+                      '<td class="num-right tabular-nums">' + esc(global.CFLogic.formatIDR(tx.HargaSatuan)) + '</td>' +
                       '<td class="num-right tabular-nums" style="font-weight:700">' + esc(global.CFLogic.formatIDR(tx.TotalNominal)) + '</td>' +
                       '<td>' + badgePelaku(tx.Pelaku) + '</td>' +
                       '<td class="num-right" style="white-space:nowrap"><button type="button" class="icon-btn-sm" data-dca-edit="' + esc(tx.ID) + '" title="Edit">' + global.Ikon('edit', 15) + '</button><button type="button" class="icon-btn-sm text-critical" data-dca-del="' + esc(tx.ID) + '" title="Hapus">' + global.Ikon('trash', 15) + '</button></td>' +
