@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#006948" />
+  <meta name="description" content="Couple Finance — Aplikasi pengelolaan arus kas rumah tangga, dana darurat, dan portofolio investasi DCA bersama Suami &amp; Istri." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Couple Finance — Keuangan Transparan, Tumbuh Bersama</title>
+
+  <link rel="manifest" href="./manifest.json?v=1.1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23006948'/%3E%3Cpath d='M16 7l8 4v5c0 5.25-3.4 10.15-8 11.5C11.4 26.15 8 21.25 8 16v-5l8-4zm-2.2 9.8l-2-2-1.3 1.3 3.3 3.3 6.7-6.7-1.3-1.3-5.4 5.4z' fill='%2385f8c4'/%3E%3C/svg%3E" />
+
+  <!-- Non-blocking Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'"
+  />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    />
+  </noscript>
+
+  <script>
+    try {
+      if (sessionStorage.getItem('cf_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+
+  <link rel="stylesheet" href="./css/style.css?v=1.1.0" />
+</head>
+<body>
+  <!-- Top Thin Loading Bar -->
+  <div id="loading-bar" class="top-loading-bar" role="progressbar" aria-label="Memuat data" aria-hidden="true">
+    <div id="bar-muat" class="top-loading-fill"></div>
+  </div>
+
+  <!-- =====================================================================
+       SCREEN 1: AUTH VIEW (PIN Lock & Profile Selector)
+       ===================================================================== -->
+  <div id="auth-view" class="auth-screen" aria-label="Kunci PIN &amp; Pemilihan Profil">
+    <div class="auth-ambient-bg" aria-hidden="true"></div>
+
+    <div class="auth-top-actions">
+      <button type="button" id="auth-theme-toggle" class="icon-btn auth-theme-btn" aria-label="Ubah Mode Gelap atau Terang" title="Mode Gelap / Terang">
+        <span data-icon-slot="theme"></span>
+      </button>
+    </div>
+
+    <main class="auth-card-wrap">
+      <div class="auth-card">
+        <header class="auth-header">
+          <div class="auth-logo-box" id="auth-logo-icon" aria-hidden="true"></div>
+          <h1 class="auth-title">Couple Finance</h1>
+          <p class="auth-subtitle">Keuangan Transparan, Tumbuh Bersama</p>
+        </header>
+
+        <!-- Demo Mode Callout / Active Hint Banner -->
+        <div id="auth-demo-banner" class="demo-callout hidden"></div>
+
+        <!-- Selectable Profile Cards (Suami / Istri) -->
+        <section aria-label="Pilih Profil Pengguna" class="auth-profile-section">
+          <div class="profile-grid" role="radiogroup" aria-label="Pilih Profil">
+            <button
+              type="button"
+              class="profile-card active"
+              data-profile="Suami"
+              role="radio"
+              aria-checked="true"
+              id="btn-profile-suami"
+            >
+              <div class="profile-avatar profile-avatar-suami" id="auth-avatar-suami">S</div>
+              <div class="profile-meta">
+                <div class="profile-name" id="auth-name-suami">Suami</div>
+                <div class="profile-state" id="auth-state-suami">Aktif</div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="profile-card"
+              data-profile="Istri"
+              role="radio"
+              aria-checked="false"
+              id="btn-profile-istri"
+            >
+              <div class="profile-avatar profile-avatar-istri" id="auth-avatar-istri">I</div>
+              <div class="profile-meta">
+                <div class="profile-name" id="auth-name-istri">Istri</div>
+                <div class="profile-state" id="auth-state-istri">Pilih</div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- 6-Digit PIN Form -->
+        <form id="pin-form" class="pin-form" autocomplete="off" novalidate>
+          <div>
+            <label class="pin-label" for="pin-digit-0">Masukkan 6-Digit PIN Keamanan</label>
+            <div class="pin-box-row" id="pin-inputs-wrap">
+              <input id="pin-digit-0" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit PIN 1" />
+              <input id="pin-digit-1" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 2" />
+              <input id="pin-digit-2" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 3" />
+              <input id="pin-digit-3" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 4" />
+              <input id="pin-digit-4" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 5" />
+              <input id="pin-digit-5" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 6" />
+            </div>
+          </div>
+
+          <!-- Rate-Limit Red Countdown Banner -->
+          <div id="pin-lockout-banner" class="alert-banner alert-critical hidden" role="alert">
+            <span class="alert-icon" data-icon-slot="clock"></span>
+            <p class="alert-text">
+              Terlalu banyak percobaan. Coba lagi dalam
+              <strong id="pin-cooldown-timer" class="tabular-nums">05:00</strong>
+            </p>
+          </div>
+
+          <!-- Validation / Auth Error Banner -->
+          <div id="pin-error-banner" class="alert-banner alert-critical hidden" role="alert"></div>
+
+          <button type="submit" id="pin-submit-btn" class="btn btn-primary btn-block auth-submit-btn">
+            <span id="pin-submit-label">Masuk ke Dashboard</span>
+            <span class="btn-icon" data-icon-slot="chevron-right"></span>
+          </button>
+        </form>
+
+        <!-- Secondary Demo Trigger when GAS_URL is configured -->
+        <div id="auth-demo-secondary" class="auth-demo-secondary hidden"></div>
+
+        <footer class="auth-footer">
+          <span class="auth-footer-icon" data-icon-slot="lock"></span>
+          <span>Sesi terenkripsi &amp; otomatis terkunci saat tidak aktif</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MAIN APP SHELL (Sidebar + Topbar + #app-main + Bottom Nav + FAB)
+       ===================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- 240px Desktop Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="app-sidebar no-print" aria-label="Navigasi Samping">
+      <div class="sidebar-inner">
+        <div class="sidebar-top">
+          <a href="#/dashboard" class="brand-header">
+            <div class="brand-logo" data-icon-slot="logo"></div>
+            <div class="brand-text">
+              <div class="brand-title">Couple Finance</div>
+              <div class="brand-subtitle" id="sidebar-couple-names">Suami &amp; Istri</div>
+            </div>
+          </a>
+
+          <nav class="sidebar-nav" aria-label="Menu Utama">
+            <a href="#/dashboard" class="sidebar-link active" data-route="dashboard">
+              <span class="nav-icon" data-icon-slot="dashboard"></span>
+              <span>Dashboard</span>
+            </a>
+            <a href="#/aruskas" class="sidebar-link" data-route="aruskas">
+              <span class="nav-icon" data-icon-slot="aruskas"></span>
+              <span>Arus Kas</span>
+            </a>
+            <a href="#/darurat" class="sidebar-link" data-route="darurat">
+              <span class="nav-icon" data-icon-slot="darurat"></span>
+              <span>Dana Darurat</span>
+            </a>
+            <a href="#/dca" class="sidebar-link" data-route="dca">
+              <span class="nav-icon" data-icon-slot="dca"></span>
+              <span>Investasi DCA</span>
+            </a>
+            <a href="#/pengaturan" class="sidebar-link" data-route="pengaturan">
+              <span class="nav-icon" data-icon-slot="pengaturan"></span>
+              <span>Pengaturan</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Bottom Sync / Demo Status Card -->
+        <div class="sidebar-status-card" id="sidebar-status-card">
+          <div class="status-card-head">
+            <span class="status-card-title" id="sync-status-title">Sinkronisasi</span>
+            <span class="badge badge-emerald" id="sync-status-badge">
+              <span class="status-dot"></span>
+              <span id="sync-status-pill-text">Aktif</span>
+            </span>
+          </div>
+          <p class="status-card-desc" id="sync-status-desc">Data terenkripsi &amp; tersinkronisasi aman.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Wrapper -->
+    <div class="app-workspace">
+      <!-- Sticky Top Bar -->
+      <header id="app-topbar" class="app-topbar no-print">
+        <div class="topbar-inner">
+          <!-- Left: Mobile Brand + Global Search -->
+          <div class="topbar-left">
+            <a href="#/dashboard" class="mobile-brand">
+              <span class="mobile-brand-logo" data-icon-slot="logo"></span>
+              <span class="mobile-brand-title">Couple Finance</span>
+            </a>
+
+            <div class="global-search-wrap" id="global-search-wrap">
+              <span class="global-search-icon" data-icon-slot="search"></span>
+              <input
+                type="search"
+                id="global-search-input"
+                class="global-search-input"
+                placeholder="Cari transaksi, ticker aset, atau kategori..."
+                autocomplete="off"
+                aria-label="Pencarian Global"
+              />
+              <button type="button" id="global-search-clear" class="global-search-clear hidden" aria-label="Bersihkan pencarian">
+                <span data-icon-slot="x"></span>
+              </button>
+              <div id="global-search-results" class="global-search-dropdown hidden" role="listbox" aria-label="Hasil Pencarian"></div>
+            </div>
+          </div>
+
+          <!-- Right: Actions & Active Profile Switcher -->
+          <div class="topbar-right">
+            <button
+              type="button"
+              id="btn-mobile-search"
+              class="icon-btn mobile-only-search-btn"
+              aria-label="Cari"
+              title="Pencarian Cepat"
+            >
+              <span data-icon-slot="search"></span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-refresh-data"
+              class="icon-btn"
+              aria-label="Segarkan Data dari Server"
+              title="Segarkan Data"
+            >
+              <span id="refresh-icon-wrap" data-icon-slot="refresh"></span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-theme-toggle"
+              class="icon-btn"
+              aria-label="Ubah Mode Gelap atau Terang"
+              title="Mode Gelap / Terang"
+            >
+              <span data-icon-slot="theme"></span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-lock-app"
+              class="icon-btn"
+              aria-label="Kunci Aplikasi"
+              title="Kunci Aplikasi"
+            >
+              <span data-icon-slot="lock"></span>
+            </button>
+
+            <div class="topbar-divider" aria-hidden="true"></div>
+
+            <!-- Suami / Istri Profile Switcher -->
+            <div class="profile-switcher-wrap" id="profile-switcher-wrap">
+              <button
+                type="button"
+                id="btn-profile-switcher"
+                class="profile-switcher-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Ganti Profil Aktif (Suami / Istri)"
+              >
+                <span class="switcher-avatar switcher-avatar-suami" id="topbar-profile-avatar">S</span>
+                <span class="switcher-label" id="topbar-profile-label">Suami</span>
+                <span class="switcher-chevron" data-icon-slot="chevron-down"></span>
+              </button>
+
+              <div id="profile-switcher-menu" class="profile-dropdown hidden" role="menu" aria-label="Pilih Profil Aktif">
+                <div class="profile-dropdown-header">Profil Pencatat Aktif</div>
+                <button type="button" class="profile-dropdown-item" data-switch-profile="Suami" role="menuitem">
+                  <span class="switcher-avatar switcher-avatar-suami">S</span>
+                  <span class="dropdown-item-meta">
+                    <strong id="menu-name-suami">Suami</strong>
+                    <small>Catat sebagai Suami</small>
+                  </span>
+                  <span class="dropdown-check" id="check-profile-suami" data-icon-slot="check"></span>
+                </button>
+                <button type="button" class="profile-dropdown-item" data-switch-profile="Istri" role="menuitem">
+                  <span class="switcher-avatar switcher-avatar-istri">I</span>
+                  <span class="dropdown-item-meta">
+                    <strong id="menu-name-istri">Istri</strong>
+                    <small>Catat sebagai Istri</small>
+                  </span>
+                  <span class="dropdown-check hidden" id="check-profile-istri" data-icon-slot="check"></span>
+                </button>
+                <div class="profile-dropdown-divider"></div>
+                <button type="button" class="profile-dropdown-item text-critical" id="menu-btn-lock" role="menuitem">
+                  <span class="dropdown-lock-icon" data-icon-slot="lock"></span>
+                  <span>Kunci Sesi Sekarang</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expandable Mobile Search Bar (< 640px) -->
+        <div id="mobile-search-drawer" class="mobile-search-drawer hidden">
+          <div class="mobile-search-inner">
+            <span class="global-search-icon" data-icon-slot="search"></span>
+            <input
+              type="search"
+              id="mobile-global-search-input"
+              class="global-search-input"
+              placeholder="Cari transaksi, ticker aset, kategori..."
+              autocomplete="off"
+              aria-label="Pencarian Global Mobile"
+            />
+            <button type="button" id="mobile-search-close" class="icon-btn-sm" aria-label="Tutup pencarian">
+              <span data-icon-slot="x"></span>
+            </button>
+          </div>
+          <div id="mobile-global-search-results" class="mobile-search-results hidden"></div>
+        </div>
+      </header>
+
+      <!-- Demo Mode Top Notice Strip (only visible when Demo Mode is active) -->
+      <div id="shell-demo-strip" class="shell-demo-strip no-print hidden"></div>
+
+      <!-- Dynamic SPA Route Content Container -->
+      <main id="app-main" class="app-main" tabindex="-1" aria-live="polite"></main>
+    </div>
+
+    <!-- Mobile Floating Action Button (< 768px) -->
+    <button
+      type="button"
+      id="mobile-fab"
+      class="mobile-fab no-print"
+      aria-label="Tambah Catatan Cepat"
+      title="Tambah Catatan Cepat"
+    >
+      <span data-icon-slot="plus"></span>
+    </button>
+
+    <!-- Mobile 5-Icon Bottom Navigation Bar (< 1024px) -->
+    <nav id="mobile-bottom-nav" class="mobile-bottom-nav no-print" aria-label="Navigasi Bawah">
+      <a href="#/dashboard" class="bottom-nav-item active" data-route="dashboard">
+        <span class="bottom-nav-icon" data-icon-slot="dashboard"></span>
+        <span class="bottom-nav-label">Dashboard</span>
+      </a>
+      <a href="#/aruskas" class="bottom-nav-item" data-route="aruskas">
+        <span class="bottom-nav-icon" data-icon-slot="aruskas"></span>
+        <span class="bottom-nav-label">Arus Kas</span>
+      </a>
+      <a href="#/darurat" class="bottom-nav-item" data-route="darurat">
+        <span class="bottom-nav-icon" data-icon-slot="darurat"></span>
+        <span class="bottom-nav-label">Dana Darurat</span>
+      </a>
+      <a href="#/dca" class="bottom-nav-item" data-route="dca">
+        <span class="bottom-nav-icon" data-icon-slot="dca"></span>
+        <span class="bottom-nav-label">Investasi</span>
+      </a>
+      <a href="#/pengaturan" class="bottom-nav-item" data-route="pengaturan">
+        <span class="bottom-nav-icon" data-icon-slot="pengaturan"></span>
+        <span class="bottom-nav-label">Pengaturan</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="modal-root hidden no-print" role="dialog" aria-modal="true" aria-hidden="true"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-root" class="toast-root no-print" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Dedicated @media print A4 Monthly Financial Report Container -->
+  <section id="print-report-root" class="print-report-root" aria-label="Laporan Keuangan Bulanan Cetak A4"></section>
+
+  <!-- 7 JS Scripts loaded with defer & ?v=1.1.0 in exact COWORK_SPEC.md order -->
+  <script defer src="./js/config.js?v=1.1.0"></script>
+  <script defer src="./js/ikon.js?v=1.1.0"></script>
+  <script defer src="./js/logika.js?v=1.1.0"></script>
+  <script defer src="./js/api.js?v=1.1.0"></script>
+  <script defer src="./js/charts.js?v=1.1.0"></script>
+  <script defer src="./js/router.js?v=1.1.0"></script>
+  <script defer src="./js/app.js?v=1.1.0"></script>
+</body>
+</html>
