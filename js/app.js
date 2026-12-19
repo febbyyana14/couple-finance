@@ -152,21 +152,6 @@
   function ikatInputRibuan(root) {
     $$('.cf-money-input', root).forEach(function (inp) {
       if (inp.value) inp.value = formatRibuanInput(inp.value);
-      inp.addEventListener('input', function () {
-        var oldVal = inp.value;
-        var pos = inp.selectionStart || oldVal.length;
-        var digitsBefore = oldVal.slice(0, pos).replace(/\D/g, '').length;
-        var formatted = formatRibuanInput(oldVal);
-        inp.value = formatted;
-        if (document.activeElement === inp && inp.setSelectionRange) {
-          var newPos = 0, seen = 0;
-          while (newPos < formatted.length && seen < digitsBefore) {
-            if (/\d/.test(formatted.charAt(newPos))) seen++;
-            newPos++;
-          }
-          inp.setSelectionRange(newPos, newPos);
-        }
-      });
     });
   }
 
@@ -2176,44 +2161,6 @@
               '</div>' +
             '</div>' +
 
-            '<!-- Holdings Table (High-Density MAC Engine) -->' +
-            '<div class="card card-flush">' +
-              '<div class="table-section-head"><h2 class="card-title">Kepemilikan Aset (MAC Engine)</h2><span class="badge badge-transfer">' + dca.holdings.length + ' Aset Aktif</span></div>' +
-              (dca.priceAlerts && dca.priceAlerts.hasWarnings ? '<div style="padding:12px 16px 0"><div class="alert-banner alert-warning"><span class="alert-icon">' + global.Ikon('alert', 16) + '</span><p class="alert-text"><b>Peringatan Harga Pasar:</b> ' + (dca.priceAlerts.staleCount > 0 ? (dca.priceAlerts.staleCount + ' aset berstatus Stale (&gt;' + esc((bundle.pengaturan && bundle.pengaturan.BatasHariHargaStale) || 7) + ' hari). ') : '') + (dca.priceAlerts.unavailableCount > 0 ? (dca.priceAlerts.unavailableCount + ' aset memakai estimasi biaya perolehan (MAC) karena harga pasar belum tersedia.') : '') + '</p></div></div>' : '') +
-              (dca.holdings.length ? (
-                '<div class="desktop-table-wrap"><table class="data-table"><thead><tr>' +
-                  '<th>Aset</th><th>Kode / Ticker</th><th class="num-right">Jumlah Aktif</th><th class="num-right">MAC</th><th class="num-right">Harga Saat Ini</th><th class="num-right">Nilai Pasar</th><th class="num-right">Unrealized P/L</th><th class="num-right">Realized P/L</th>' +
-                '</tr></thead><tbody>' +
-                  dca.holdings.map(function (h) {
-                    var srcCls = h.sumberHarga === 'API' ? 'badge-sumber-api' : (h.sumberHarga === 'Formula' ? 'badge-sumber-formula' : 'badge-sumber-manual');
-                    var stBadge = h.priceStatus === 'Stale' ? '<span class="badge badge-warning" title="' + esc(h.priceNote) + '">Stale</span>' : (h.priceStatus === 'Unavailable' ? '<span class="badge badge-critical" title="' + esc(h.priceNote) + '">Estimasi MAC</span>' : '');
-                    var asetBadge = h.aset === 'Emas' ? 'badge-warning' : (h.aset === 'BTC' ? 'badge-beli' : 'badge-wajib');
-                    return '<tr>' +
-                      '<td><span class="badge ' + asetBadge + '">' + esc(h.aset) + '</span></td>' +
-                      '<td><div style="font-weight:700">' + esc(h.ticker) + '</div><div class="card-subtitle">' + esc(h.namaAset) + '</div></td>' +
-                      '<td class="num-right tabular-nums" style="font-weight:600;white-space:nowrap">' + esc(global.CFLogic.formatUnit(h.aset, h.unitAktif)) + '</td>' +
-                      '<td class="num-right tabular-nums" style="white-space:nowrap">' + esc(global.CFLogic.formatIDR(h.mac)) + '</td>' +
-                      '<td class="num-right tabular-nums" style="white-space:nowrap"><div>' + esc(global.CFLogic.formatIDR(h.hargaTerkini)) + '</div><div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap"><span class="badge ' + srcCls + '">' + esc(h.sumberHarga) + '</span>' + stBadge + '</div></td>' +
-                      '<td class="num-right tabular-nums" style="font-weight:700;white-space:nowrap">' + esc(global.CFLogic.formatIDR(h.nilaiPasar)) + '</td>' +
-                      '<td class="num-right tabular-nums ' + (h.unrealizedPL >= 0 ? 'text-income' : 'text-expense') + '" style="font-weight:700;white-space:nowrap"><div>' + esc(global.CFLogic.formatIDR(h.unrealizedPL, { signed: true })) + '</div><div class="card-subtitle">' + esc(global.CFLogic.formatPct(h.unrealizedPct)) + '</div></td>' +
-                      '<td class="num-right tabular-nums ' + (h.realizedPL >= 0 ? 'text-income' : 'text-expense') + '" style="font-weight:600;white-space:nowrap">' + esc(global.CFLogic.formatIDR(h.realizedPL, { signed: h.realizedPL !== 0 })) + '</td>' +
-                    '</tr>';
-                  }).join('') +
-                '</tbody></table></div>' +
-                '<div class="mobile-card-list">' +
-                  dca.holdings.map(function (h) {
-                    var stBadgeMob = h.priceStatus === 'Stale' ? ' <span class="badge badge-warning">Stale</span>' : (h.priceStatus === 'Unavailable' ? ' <span class="badge badge-critical">Estimasi MAC</span>' : '');
-                    return '<div class="mobile-item-card">' +
-                      '<div class="mobile-item-top"><div><div class="mobile-item-title">' + esc(h.ticker) + ' <span class="badge badge-transfer">' + esc(h.aset) + '</span>' + stBadgeMob + '</div><div class="mobile-item-sub">' + esc(global.CFLogic.formatUnit(h.aset, h.unitAktif)) + ' &bull; MAC ' + esc(global.CFLogic.formatIDR(h.mac)) + '</div></div>' +
-                      '<div class="mobile-item-amount tabular-nums">' + esc(global.CFLogic.formatIDR(h.nilaiPasar)) + '</div></div>' +
-                      '<div class="mobile-item-bottom"><span class="tabular-nums ' + (h.unrealizedPL >= 0 ? 'text-income' : 'text-expense') + '" style="font-size:12px;font-weight:700">Unrealized: ' + esc(global.CFLogic.formatIDR(h.unrealizedPL, { signed: true })) + ' (' + esc(global.CFLogic.formatPct(h.unrealizedPct)) + ')</span>' +
-                      '<span class="tabular-nums card-subtitle">Realized: ' + esc(global.CFLogic.formatIDR(h.realizedPL, { signed: h.realizedPL !== 0 })) + '</span></div>' +
-                    '</div>';
-                  }).join('') +
-                '</div>'
-              ) : '<div class="empty-state"><h3>Belum ada posisi aset</h3><p>Catat pembelian DCA pertama Anda.</p></div>') +
-            '</div>' +
-
             '<!-- Riwayat Transaksi DCA -->' +
             '<div class="card card-flush">' +
               '<div class="table-section-head"><h2 class="card-title">Riwayat Transaksi DCA</h2><span class="card-subtitle">' + dca.riwayat.length + ' transaksi</span></div>' +
@@ -3025,6 +2972,27 @@
   // ============================================================================
   function ikatGlobalEvents() {
     isiSlotIkon(document);
+
+    // Format ribuan otomatis (titik) untuk seluruh input nominal/harga (.cf-money-input)
+    document.addEventListener('input', function (e) {
+      var inp = e.target;
+      if (!inp || !inp.classList || !inp.classList.contains('cf-money-input')) return;
+      var oldVal = inp.value;
+      var pos = inp.selectionStart || oldVal.length;
+      var digitsBefore = oldVal.slice(0, pos).replace(/\D/g, '').length;
+      var formatted = formatRibuanInput(oldVal);
+      if (inp.value !== formatted) {
+        inp.value = formatted;
+        if (document.activeElement === inp && inp.setSelectionRange) {
+          var newPos = 0, seen = 0;
+          while (newPos < formatted.length && seen < digitsBefore) {
+            if (/\d/.test(formatted.charAt(newPos))) seen++;
+            newPos++;
+          }
+          inp.setSelectionRange(newPos, newPos);
+        }
+      }
+    });
 
     // Theme toggles
     ['#auth-theme-toggle', '#btn-theme-toggle'].forEach(function (id) {

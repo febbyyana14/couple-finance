@@ -6,28 +6,28 @@
  * 2. Navigasi halaman menggunakan Network-First dengan fallback ke cache offline.
  * 3. TIDAK PERNAH menginterupsi atau meng-cache permintaan ke script.google.com atau googleusercontent.com.
  */
-var CACHE_NAME = 'couple-finance-v1.1.0';
+var CACHE_NAME = 'couple-finance-v2.0.0';
 
 var STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './css/style.css',
-  './css/style.css?v=1.1.0',
+  './css/style.css?v=2.0.0',
   './js/config.js',
-  './js/config.js?v=1.1.0',
+  './js/config.js?v=2.0.0',
   './js/ikon.js',
-  './js/ikon.js?v=1.1.0',
+  './js/ikon.js?v=2.0.0',
   './js/logika.js',
-  './js/logika.js?v=1.1.0',
+  './js/logika.js?v=2.0.0',
   './js/api.js',
-  './js/api.js?v=1.1.0',
+  './js/api.js?v=2.0.0',
   './js/charts.js',
-  './js/charts.js?v=1.1.0',
+  './js/charts.js?v=2.0.0',
   './js/router.js',
-  './js/router.js?v=1.1.0',
+  './js/router.js?v=2.0.0',
   './js/app.js',
-  './js/app.js?v=1.1.0'
+  './js/app.js?v=2.0.0'
 ];
 
 function isBlockedApiHost(urlObj) {
