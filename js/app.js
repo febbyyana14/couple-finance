@@ -131,6 +131,11 @@
     return saldoTersembunyi ? 'Rp ••••••••' : str;
   }
 
+  function formatTglDMY(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? (m[3] + '-' + m[2] + '-' + m[1]) : String(iso || '');
+  }
+
   function formatRibuanInput(v) {
     var s = String(v === undefined || v === null ? '' : v).trim();
     if (!s) return '';
@@ -823,15 +828,15 @@
           '<div class="form-group"><label class="form-label" for="dca-tgl">Tanggal</label><input id="dca-tgl" type="date" class="form-input" value="' + esc(item.Tanggal || hariIni()) + '" /></div>' +
           '<div class="form-group"><label class="form-label" for="dca-ticker">Ticker / Kode Aset</label><input id="dca-ticker" type="text" class="form-input" value="' + esc(defTicker) + '" placeholder="ANTAM / BBCA / BTC" style="text-transform:uppercase" /></div>' +
         '</div>' +
-        '<div class="form-group" style="margin-bottom:0"><label class="form-label">Cara Input Harga</label>' +
+        '<div class="form-group" id="dca-mode-wrap" style="margin-bottom:0;' + (curAset === 'BTC' ? 'display:none' : '') + '"><label class="form-label">Cara Input Harga</label>' +
           '<div class="segmented-control" id="dca-mode-seg">' +
-            '<button type="button" class="seg-btn ' + ((editItem || curAset === 'Saham') ? 'active' : '') + '" data-mode="satuan">Harga Satuan (per Unit)</button>' +
-            '<button type="button" class="seg-btn ' + ((!editItem && curAset !== 'Saham') ? 'active' : '') + '" data-mode="total">Total Rupiah Dibayar</button>' +
+            '<button type="button" class="seg-btn ' + ((editItem && curAset !== 'BTC') || curAset === 'Saham' ? 'active' : '') + '" data-mode="satuan">Harga Satuan (per Unit)</button>' +
+            '<button type="button" class="seg-btn ' + (curAset === 'BTC' || (!editItem && curAset !== 'Saham') ? 'active' : '') + '" data-mode="total">Total Rupiah Dibayar</button>' +
           '</div>' +
         '</div>' +
         '<div class="form-grid-3">' +
           '<div class="form-group"><label class="form-label" id="dca-unit-lbl" for="dca-unit">Jumlah (Lot)</label><input id="dca-unit" type="number" step="any" min="0" class="form-input tabular-nums" placeholder="1" value="' + esc(item.JumlahUnit || '') + '" /></div>' +
-          '<div class="form-group"><label class="form-label" id="dca-harga-lbl" for="dca-harga">Harga / Lembar (Rp)</label><input id="dca-harga" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" placeholder="10.000" value="' + esc(formatRibuanInput(item.HargaSatuan || '')) + '" /></div>' +
+          '<div class="form-group"><label class="form-label" id="dca-harga-lbl" for="dca-harga">Harga / Lembar (Rp)</label><input id="dca-harga" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" placeholder="10.000" value="' + esc(formatRibuanInput(curAset === 'BTC' ? (item.TotalNominal || '') : (item.HargaSatuan || ''))) + '" /></div>' +
           '<div class="form-group"><label class="form-label" for="dca-fee">Biaya Admin (Rp)</label><input id="dca-fee" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" value="' + esc(formatRibuanInput(item.BiayaAdmin != null ? item.BiayaAdmin : 0)) + '" /></div>' +
         '</div>' +
         '<div class="formula-preview-box" id="dca-formula-preview">Total Nominal: <b>Rp 0</b></div>' +
@@ -853,10 +858,10 @@
       '<button type="button" class="btn btn-secondary" id="dca-batal">Batal</button>' +
       '<button type="button" class="btn btn-primary" id="dca-simpan">' + (editItem ? 'Simpan Perubahan' : 'Simpan Investasi') + '</button>', true);
 
-    var curModeHarga = (editItem || curAset === 'Saham') ? 'satuan' : 'total';
+    var curModeHarga = curAset === 'BTC' ? 'total' : ((editItem || curAset === 'Saham') ? 'satuan' : 'total');
     function resolveHargaSatuan(u, rawVal) {
       var ef = global.CFLogic.unitEfektif(curAset, u);
-      if (curModeHarga === 'total') {
+      if (curModeHarga === 'total' || curAset === 'BTC') {
         return ef > 0 ? Math.round(rawVal / ef) : 0;
       }
       return rawVal;
@@ -864,12 +869,15 @@
 
     function updateLabelsAndPreview() {
       var uLbl = $('#dca-unit-lbl'), hLbl = $('#dca-harga-lbl'), tick = $('#dca-ticker');
+      var modeWrap = $('#dca-mode-wrap');
+      if (modeWrap) modeWrap.style.display = (curAset === 'BTC') ? 'none' : '';
       if (curAset === 'Saham') {
         uLbl.textContent = 'Jumlah (Lot, 1 Lot = 100 lbr)';
         hLbl.textContent = curModeHarga === 'total' ? 'Total Uang Saham (Rp)' : 'Harga / Lembar (Rp)';
       } else if (curAset === 'BTC') {
+        curModeHarga = 'total';
         uLbl.textContent = 'Jumlah BTC (hingga 8 desimal)';
-        hLbl.textContent = curModeHarga === 'total' ? 'Total Rupiah BTC (Rp)' : 'Harga / 1 BTC (Rp)';
+        hLbl.textContent = 'Total Rupiah (Rp)';
         if (!tick.value || tick.value === 'BBCA' || tick.value === 'ANTAM') tick.value = 'BTC';
       } else {
         uLbl.textContent = 'Berat Emas (gram)';
@@ -881,10 +889,11 @@
       var h = resolveHargaSatuan(u, rawVal);
       var fee = parseUang($('#dca-fee').value) || 0;
       var ef = global.CFLogic.unitEfektif(curAset, u);
-      var tot = global.CFLogic.hitungNominalDCA(curAset, curAksi, u, h, fee);
+      var tot = (curAset === 'BTC' || curModeHarga === 'total') ? (rawVal + (curAksi === 'Beli' ? fee : -fee)) : global.CFLogic.hitungNominalDCA(curAset, curAksi, u, h, fee);
       var ket = curAset === 'Saham' ? (u + ' Lot × 100 = ' + ef + ' lembar') : (global.CFLogic.formatUnit(curAset, u));
-      $('#dca-formula-preview').innerHTML =
-        'Unit: <b>' + esc(ket) + '</b> &bull; Harga Satuan: <b>' + esc(global.CFLogic.formatIDR(h)) + '</b> &bull; Total ' + curAksi + ': <b>' + esc(global.CFLogic.formatIDR(tot)) + '</b>';
+      $('#dca-formula-preview').innerHTML = curAset === 'BTC'
+        ? ('Unit: <b>' + esc(ket) + '</b> &bull; Total ' + curAksi + ': <b>' + esc(global.CFLogic.formatIDR(Math.max(0, tot))) + '</b>')
+        : ('Unit: <b>' + esc(ket) + '</b> &bull; Harga Satuan: <b>' + esc(global.CFLogic.formatIDR(h)) + '</b> &bull; Total ' + curAksi + ': <b>' + esc(global.CFLogic.formatIDR(Math.max(0, tot))) + '</b>');
     }
 
     $$('#dca-mode-seg .seg-btn').forEach(function (b) {
@@ -2161,18 +2170,19 @@
               '</div>' +
             '</div>' +
 
-            '<!-- Riwayat Transaksi DCA -->' +
+            '<!-- Riwayat Transaksi Investasi -->' +
             '<div class="card card-flush">' +
-              '<div class="table-section-head"><h2 class="card-title">Riwayat Transaksi DCA</h2><span class="card-subtitle">' + dca.riwayat.length + ' transaksi</span></div>' +
+              '<div class="table-section-head"><h2 class="card-title">Riwayat Transaksi Investasi</h2><span class="card-subtitle">' + dca.riwayat.length + ' transaksi</span></div>' +
               (dca.riwayat.length ? (
-                '<div class="desktop-table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>Aksi</th><th>Aset / Ticker</th><th class="num-right">Unit</th><th class="num-right">Harga Satuan</th><th class="num-right">Total Nominal</th><th>Pelaku</th><th class="num-right">Aksi</th></tr></thead><tbody>' +
-                  dca.riwayat.map(function (tx) {
+                '<div class="desktop-table-wrap"><table class="data-table"><thead><tr><th>No</th><th>Tanggal</th><th>Aksi</th><th>Aset / Ticker</th><th class="num-right">Unit</th><th class="num-right">Harga Satuan</th><th class="num-right">Total Nominal</th><th>Pelaku</th><th class="num-right">Aksi</th></tr></thead><tbody>' +
+                  dca.riwayat.map(function (tx, idx) {
                     return '<tr>' +
-                      '<td class="tabular-nums">' + esc(tx.Tanggal) + '</td>' +
+                      '<td class="tabular-nums">' + (idx + 1) + '</td>' +
+                      '<td class="tabular-nums" style="white-space:nowrap">' + esc(formatTglDMY(tx.Tanggal)) + '</td>' +
                       '<td><span class="badge ' + (tx.Aksi === 'Beli' ? 'badge-beli' : 'badge-jual') + '">' + esc(tx.Aksi) + '</span></td>' +
                       '<td><b>' + esc(tx.Ticker) + '</b> <span class="card-subtitle">(' + esc(tx.Aset) + ')</span></td>' +
                       '<td class="num-right tabular-nums">' + esc(global.CFLogic.formatUnit(tx.Aset, tx.JumlahUnit)) + '</td>' +
-                      '<td class="num-right tabular-nums">' + esc(global.CFLogic.formatIDR(tx.HargaSatuan)) + '</td>' +
+                      '<td class="num-right tabular-nums">' + (tx.Aset === 'BTC' ? '-' : esc(global.CFLogic.formatIDR(tx.HargaSatuan))) + '</td>' +
                       '<td class="num-right tabular-nums" style="font-weight:700">' + esc(global.CFLogic.formatIDR(tx.TotalNominal)) + '</td>' +
                       '<td>' + badgePelaku(tx.Pelaku) + '</td>' +
                       '<td class="num-right" style="white-space:nowrap"><button type="button" class="icon-btn-sm" data-dca-edit="' + esc(tx.ID) + '" title="Edit">' + global.Ikon('edit', 15) + '</button><button type="button" class="icon-btn-sm text-critical" data-dca-del="' + esc(tx.ID) + '" title="Hapus">' + global.Ikon('trash', 15) + '</button></td>' +
@@ -2180,16 +2190,16 @@
                   }).join('') +
                 '</tbody></table></div>' +
                 '<div class="mobile-card-list">' +
-                  dca.riwayat.map(function (tx) {
+                  dca.riwayat.map(function (tx, idx) {
                     return '<div class="mobile-item-card">' +
-                      '<div class="mobile-item-top"><div><div class="mobile-item-title">' + esc(tx.Aksi) + ' ' + esc(tx.Ticker) + '</div><div class="mobile-item-sub">' + esc(tx.Tanggal) + ' &bull; ' + esc(global.CFLogic.formatUnit(tx.Aset, tx.JumlahUnit)) + '</div></div>' +
+                      '<div class="mobile-item-top"><div><div class="mobile-item-title">#' + (idx + 1) + ' &bull; ' + esc(tx.Aksi) + ' ' + esc(tx.Ticker) + '</div><div class="mobile-item-sub">' + esc(formatTglDMY(tx.Tanggal)) + ' &bull; ' + esc(global.CFLogic.formatUnit(tx.Aset, tx.JumlahUnit)) + '</div></div>' +
                       '<div class="mobile-item-amount tabular-nums">' + esc(global.CFLogic.formatIDR(tx.TotalNominal)) + '</div></div>' +
                       '<div class="mobile-item-bottom"><div class="mobile-item-badges"><span class="badge ' + (tx.Aksi === 'Beli' ? 'badge-beli' : 'badge-jual') + '">' + esc(tx.Aksi) + '</span>' + badgePelaku(tx.Pelaku) + '</div>' +
                       '<div style="display:flex;gap:4px"><button type="button" class="icon-btn-sm" data-dca-edit="' + esc(tx.ID) + '">' + global.Ikon('edit', 15) + '</button><button type="button" class="icon-btn-sm text-critical" data-dca-del="' + esc(tx.ID) + '">' + global.Ikon('trash', 15) + '</button></div></div>' +
                     '</div>';
                   }).join('') +
                 '</div>'
-              ) : '<div class="empty-state"><p>Belum ada riwayat transaksi DCA.</p></div>') +
+              ) : '<div class="empty-state"><p>Belum ada riwayat transaksi investasi.</p></div>') +
             '</div>' +
           '</div>')) +
           '</div>';
