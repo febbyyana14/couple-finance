@@ -45,76 +45,64 @@
   </div>
 
   <!-- =====================================================================
-       SCREEN 1: AUTH VIEW (PIN Lock & Profile Selector)
+       SCREEN 1: AUTH VIEW (Minimalist Premium Banking PIN Lock)
        ===================================================================== -->
-  <div id="auth-view" class="auth-screen" aria-label="Kunci PIN &amp; Pemilihan Profil">
-    <div class="auth-ambient-bg" aria-hidden="true"></div>
-
+  <div id="auth-view" class="auth-screen auth3-screen" aria-label="Kunci PIN &amp; Pemilihan Profil">
     <div class="auth-top-actions">
       <button type="button" id="auth-theme-toggle" class="icon-btn auth-theme-btn" aria-label="Ubah Mode Gelap atau Terang" title="Mode Gelap / Terang">
         <span data-icon-slot="theme"></span>
       </button>
     </div>
 
-    <main class="auth-card-wrap">
-      <div class="auth-card">
-        <header class="auth-header">
-          <div class="auth-logo-box" id="auth-logo-icon" aria-hidden="true"></div>
-          <h1 class="auth-title">Couple Finance</h1>
-          <p class="auth-subtitle">Keuangan Transparan, Tumbuh Bersama</p>
+    <main class="auth3-stage">
+      <div class="auth3-card">
+        <!-- A. Branding -->
+        <header class="auth3-brand">
+          <div class="auth3-logo-row">
+            <div class="auth3-logo-box" id="auth-logo-icon" aria-hidden="true"></div>
+            <span class="auth3-brand-name" id="auth-brand-name">Couple Finance</span>
+          </div>
+          <p class="auth3-tagline" id="auth-brand-tagline">Keuangan Transparan, Tumbuh Bersama</p>
         </header>
+
+        <!-- B. Authentication Heading -->
+        <div class="auth3-heading">
+          <h1 class="auth3-title">Masukkan PIN Anda</h1>
+          <p class="auth3-subtitle">Untuk mengakses dashboard Couple Finance</p>
+        </div>
 
         <!-- Demo Mode Callout / Active Hint Banner -->
         <div id="auth-demo-banner" class="demo-callout hidden"></div>
 
-        <!-- Selectable Profile Cards (Suami / Istri) -->
-        <section aria-label="Pilih Profil Pengguna" class="auth-profile-section">
-          <div class="profile-grid" role="radiogroup" aria-label="Pilih Profil">
-            <button
-              type="button"
-              class="profile-card active"
-              data-profile="Suami"
-              role="radio"
-              aria-checked="true"
-              id="btn-profile-suami"
-            >
-              <div class="profile-avatar profile-avatar-suami" id="auth-avatar-suami">S</div>
-              <div class="profile-meta">
-                <div class="profile-name" id="auth-name-suami">Suami</div>
-                <div class="profile-state" id="auth-state-suami">Aktif</div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              class="profile-card"
-              data-profile="Istri"
-              role="radio"
-              aria-checked="false"
-              id="btn-profile-istri"
-            >
-              <div class="profile-avatar profile-avatar-istri" id="auth-avatar-istri">I</div>
-              <div class="profile-meta">
-                <div class="profile-name" id="auth-name-istri">Istri</div>
-                <div class="profile-state" id="auth-state-istri">Pilih</div>
-              </div>
-            </button>
-          </div>
-        </section>
-
-        <!-- 6-Digit PIN Form -->
-        <form id="pin-form" class="pin-form" autocomplete="off" novalidate>
-          <div>
-            <label class="pin-label" for="pin-digit-0">Masukkan 6-Digit PIN Keamanan</label>
-            <div class="pin-box-row" id="pin-inputs-wrap">
-              <input id="pin-digit-0" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit PIN 1" />
-              <input id="pin-digit-1" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 2" />
-              <input id="pin-digit-2" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 3" />
-              <input id="pin-digit-3" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 4" />
-              <input id="pin-digit-4" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 5" />
-              <input id="pin-digit-5" class="pin-box tabular-nums" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit PIN 6" />
+        <!-- C. Single Active Profile Selector -->
+        <div class="auth3-profile-pill" id="auth-active-profile-card">
+          <div class="auth3-profile-left">
+            <div class="auth3-avatar" id="auth-active-avatar">S</div>
+            <div class="auth3-profile-meta">
+              <div class="auth3-profile-name" id="auth-active-name">Suami</div>
+              <div class="auth3-profile-role" id="auth-active-role">Suami</div>
             </div>
           </div>
+          <button type="button" class="auth3-switch-btn" id="btn-open-profile-sheet">
+            <span>Ganti Profil</span>
+            <span aria-hidden="true">&rsaquo;</span>
+          </button>
+        </div>
+
+        <!-- D. 6-Digit PIN Dots & E. Banking Keypad -->
+        <form id="pin-form" class="auth3-form" autocomplete="off" novalidate>
+          <input id="pin-kb-input" class="sr-only" type="password" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Masukkan 6-Digit PIN Keamanan" />
+
+          <div class="auth3-dots-row" id="pin-dots-wrap" role="status" aria-label="Indikator 6 digit PIN">
+            <span class="auth3-dot" data-dot="0"></span>
+            <span class="auth3-dot" data-dot="1"></span>
+            <span class="auth3-dot" data-dot="2"></span>
+            <span class="auth3-dot" data-dot="3"></span>
+            <span class="auth3-dot" data-dot="4"></span>
+            <span class="auth3-dot" data-dot="5"></span>
+          </div>
+
+          <div id="pin-verifying-hint" class="auth3-verifying hidden">Memverifikasi PIN...</div>
 
           <!-- Rate-Limit Red Countdown Banner -->
           <div id="pin-lockout-banner" class="alert-banner alert-critical hidden" role="alert">
@@ -128,19 +116,37 @@
           <!-- Validation / Auth Error Banner -->
           <div id="pin-error-banner" class="alert-banner alert-critical hidden" role="alert"></div>
 
-          <button type="submit" id="pin-submit-btn" class="btn btn-primary btn-block auth-submit-btn">
-            <span id="pin-submit-label">Masuk ke Dashboard</span>
-            <span class="btn-icon" data-icon-slot="chevron-right"></span>
-          </button>
+          <!-- Standard Banking Keypad: 1-9, empty, 0, Backspace -->
+          <div class="auth3-keypad" role="group" aria-label="Papan Tombol Angka PIN">
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="1">1</button>
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="2">2</button>
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="3">3</button>
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="4">4</button>
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="5">5</button>
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="6">6</button>
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="7">7</button>
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="8">8</button>
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="9">9</button>
+            <span class="auth3-key-spacer" aria-hidden="true"></span>
+            <button type="button" class="auth3-key tabular-nums" data-pin-key="0">0</button>
+            <button type="button" class="auth3-key auth3-key-del" id="btn-pin-backspace" aria-label="Hapus 1 digit" title="Hapus">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+            </button>
+          </div>
         </form>
+
+        <!-- G. Security Info & F. Forgot PIN -->
+        <div class="auth3-security-note">
+          <span class="auth3-security-ico" data-icon-slot="shield"></span>
+          <span>PIN Anda bersifat pribadi dan terlindungi untuk menjaga keamanan data Anda.</span>
+        </div>
+
+        <div class="auth3-actions-foot">
+          <button type="button" class="auth3-forgot-btn" id="btn-forgot-pin">Lupa PIN?</button>
+        </div>
 
         <!-- Secondary Demo Trigger when GAS_URL is configured -->
         <div id="auth-demo-secondary" class="auth-demo-secondary hidden"></div>
-
-        <footer class="auth-footer">
-          <span class="auth-footer-icon" data-icon-slot="lock"></span>
-          <span>Sesi terenkripsi &amp; otomatis terkunci saat tidak aktif</span>
-        </footer>
       </div>
     </main>
   </div>
@@ -154,9 +160,9 @@
       <div class="sidebar-inner">
         <div class="sidebar-top">
           <a href="#/dashboard" class="brand-header">
-            <div class="brand-logo" data-icon-slot="logo"></div>
+            <div class="brand-logo" id="sidebar-logo-box" data-icon-slot="logo"></div>
             <div class="brand-text">
-              <div class="brand-title">Couple Finance</div>
+              <div class="brand-title" id="sidebar-brand-title">Couple Finance</div>
               <div class="brand-subtitle" id="sidebar-couple-names">Suami &amp; Istri</div>
             </div>
           </a>
@@ -176,7 +182,7 @@
             </a>
             <a href="#/dca" class="sidebar-link" data-route="dca">
               <span class="nav-icon" data-icon-slot="dca"></span>
-              <span>Investasi DCA</span>
+              <span>Investasi</span>
             </a>
             <a href="#/pengaturan" class="sidebar-link" data-route="pengaturan">
               <span class="nav-icon" data-icon-slot="pengaturan"></span>
@@ -207,8 +213,8 @@
           <!-- Left: Mobile Brand + Global Search -->
           <div class="topbar-left">
             <a href="#/dashboard" class="mobile-brand">
-              <span class="mobile-brand-logo" data-icon-slot="logo"></span>
-              <span class="mobile-brand-title">Couple Finance</span>
+              <span class="mobile-brand-logo" id="mobile-logo-box" data-icon-slot="logo"></span>
+              <span class="mobile-brand-title" id="mobile-brand-title">Couple Finance</span>
             </a>
 
             <div class="global-search-wrap" id="global-search-wrap">
@@ -264,10 +270,20 @@
               type="button"
               id="btn-lock-app"
               class="icon-btn"
-              aria-label="Kunci Aplikasi"
-              title="Kunci Aplikasi"
+              aria-label="Kunci Layar"
+              title="Kunci Layar"
             >
               <span data-icon-slot="lock"></span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-logout-topbar"
+              class="icon-btn"
+              aria-label="Keluar"
+              title="Keluar dari Akun"
+            >
+              <span data-icon-slot="logout"></span>
             </button>
 
             <div class="topbar-divider" aria-hidden="true"></div>
@@ -306,9 +322,13 @@
                   <span class="dropdown-check hidden" id="check-profile-istri" data-icon-slot="check"></span>
                 </button>
                 <div class="profile-dropdown-divider"></div>
-                <button type="button" class="profile-dropdown-item text-critical" id="menu-btn-lock" role="menuitem">
+                <button type="button" class="profile-dropdown-item" id="menu-btn-lock" role="menuitem">
                   <span class="dropdown-lock-icon" data-icon-slot="lock"></span>
-                  <span>Kunci Sesi Sekarang</span>
+                  <span>Kunci Layar</span>
+                </button>
+                <button type="button" class="profile-dropdown-item text-critical" id="menu-btn-logout" role="menuitem">
+                  <span class="dropdown-lock-icon" data-icon-slot="logout"></span>
+                  <span>Keluar (Logout)</span>
                 </button>
               </div>
             </div>

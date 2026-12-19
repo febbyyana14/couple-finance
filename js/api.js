@@ -30,7 +30,7 @@
   function aksiBaca(daftar) {
     daftar.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; });
   }
-  aksiBaca('auth.status auth.boot bundle.utama aruskas.list darurat.list dca.list harga.list pengaturan.ambil migrasi.pindai notif.kuras');
+  aksiBaca('auth.status auth.boot bundle.utama aruskas.list darurat.list dca.list harga.list pengaturan.ambil migrasi.pindai notif.kuras audit.list sistem.backupJson dividen.list');
 
   function ApiError(code, message, fields) {
     this.code = code || 'SERVER';
@@ -81,6 +81,9 @@
       o = o || {};
       var self = this;
       var copyPayload = payload ? JSON.parse(JSON.stringify(payload)) : {};
+      if (!BACA[action] && action !== 'batch' && !copyPayload.clientTxId && !copyPayload.id) {
+        copyPayload.clientTxId = 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      }
       var req = { action: action, token: this.token, payload: copyPayload };
       if (o.sesudah) req.payload._sesudah = o.sesudah;
       if (!o.diam) Muat.mulai();
