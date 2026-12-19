@@ -131,6 +131,45 @@
     return saldoTersembunyi ? 'Rp ••••••••' : str;
   }
 
+  function formatRibuanInput(v) {
+    var s = String(v === undefined || v === null ? '' : v).trim();
+    if (!s) return '';
+    var neg = s.charAt(0) === '-';
+    var digits = s.replace(/\D/g, '');
+    if (!digits) return neg ? '-' : '';
+    return (neg ? '-' : '') + digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function parseUang(v) {
+    var s = String(v === undefined || v === null ? '' : v).trim();
+    if (!s) return 0;
+    var neg = s.charAt(0) === '-';
+    var digits = s.replace(/\D/g, '');
+    if (!digits) return 0;
+    return (neg ? -1 : 1) * Number(digits);
+  }
+
+  function ikatInputRibuan(root) {
+    $$('.cf-money-input', root).forEach(function (inp) {
+      if (inp.value) inp.value = formatRibuanInput(inp.value);
+      inp.addEventListener('input', function () {
+        var oldVal = inp.value;
+        var pos = inp.selectionStart || oldVal.length;
+        var digitsBefore = oldVal.slice(0, pos).replace(/\D/g, '').length;
+        var formatted = formatRibuanInput(oldVal);
+        inp.value = formatted;
+        if (document.activeElement === inp && inp.setSelectionRange) {
+          var newPos = 0, seen = 0;
+          while (newPos < formatted.length && seen < digitsBefore) {
+            if (/\d/.test(formatted.charAt(newPos))) seen++;
+            newPos++;
+          }
+          inp.setSelectionRange(newPos, newPos);
+        }
+      });
+    });
+  }
+
   function badgePelaku(p) {
     var cls = p === 'Istri' ? 'badge-istri' : (p === 'Suami' ? 'badge-suami' : (p === 'Anak' ? 'badge-warning' : 'badge-bersama'));
     return '<span class="badge ' + cls + '">' + esc(p || 'Bersama') + '</span>';
@@ -213,6 +252,7 @@
       '</div>';
     root.classList.remove('hidden');
     root.setAttribute('aria-hidden', 'false');
+    ikatInputRibuan(root);
     $('#modal-close-x').onclick = tutupModal;
     root.onclick = function (e) { if (e.target === root) tutupModal(); };
   }
@@ -605,7 +645,7 @@
         '</div>' +
         '<div class="form-grid-2">' +
           '<div class="form-group"><label class="form-label" for="ak-tgl">Tanggal</label><input id="ak-tgl" type="date" class="form-input" value="' + esc(item.Tanggal) + '" required /></div>' +
-          '<div class="form-group"><label class="form-label" for="ak-nominal">Nominal (Rp)</label><input id="ak-nominal" type="number" min="1" step="1" class="form-input tabular-nums" placeholder="0" value="' + esc(item.Nominal) + '" required /></div>' +
+          '<div class="form-group"><label class="form-label" for="ak-nominal">Nominal (Rp)</label><input id="ak-nominal" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" placeholder="0" value="' + esc(formatRibuanInput(item.Nominal)) + '" required /></div>' +
         '</div>' +
         '<div class="form-grid-2">' +
           '<div class="form-group" id="ak-kat-wrap"><label class="form-label" for="ak-kat">Kategori</label><select id="ak-kat" class="form-select"></select></div>' +
@@ -672,7 +712,7 @@
 
     $('#ak-batal').onclick = tutupModal;
     $('#ak-simpan').onclick = function () {
-      var nom = Number($('#ak-nominal').value);
+      var nom = parseUang($('#ak-nominal').value);
       if (!nom || nom <= 0) return toast('Nominal harus lebih dari 0.', 'error');
       var btn = $('#ak-simpan');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
@@ -715,7 +755,7 @@
         '</div>' +
         '<div class="form-grid-2">' +
           '<div class="form-group"><label class="form-label" for="dd-tgl">Tanggal</label><input id="dd-tgl" type="date" class="form-input" value="' + hariIni() + '" /></div>' +
-          '<div class="form-group"><label class="form-label" for="dd-nominal">Nominal (Rp)</label><input id="dd-nominal" type="number" min="1" class="form-input tabular-nums" placeholder="0" /></div>' +
+          '<div class="form-group"><label class="form-label" for="dd-nominal">Nominal (Rp)</label><input id="dd-nominal" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" placeholder="0" /></div>' +
         '</div>' +
         '<div class="form-grid-2">' +
           '<div class="form-group"><label class="form-label" for="dd-inst">Instrumen Penyimpanan</label><select id="dd-inst" class="form-select">' +
@@ -745,7 +785,7 @@
 
     $('#dd-batal').onclick = tutupModal;
     $('#dd-simpan').onclick = function () {
-      var nom = Number($('#dd-nominal').value);
+      var nom = parseUang($('#dd-nominal').value);
       if (!nom || nom <= 0) return toast('Nominal harus lebih dari 0.', 'error');
       var btn = $('#dd-simpan');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
@@ -800,8 +840,8 @@
         '</div>' +
         '<div class="form-grid-3">' +
           '<div class="form-group"><label class="form-label" id="dca-unit-lbl" for="dca-unit">Jumlah (Lot)</label><input id="dca-unit" type="number" step="any" min="0" class="form-input tabular-nums" placeholder="1" value="' + esc(item.JumlahUnit || '') + '" /></div>' +
-          '<div class="form-group"><label class="form-label" id="dca-harga-lbl" for="dca-harga">Harga / Lembar (Rp)</label><input id="dca-harga" type="number" step="any" min="0" class="form-input tabular-nums" placeholder="10000" value="' + esc(item.HargaSatuan || '') + '" /></div>' +
-          '<div class="form-group"><label class="form-label" for="dca-fee">Biaya Admin (Rp)</label><input id="dca-fee" type="number" step="1" min="0" class="form-input tabular-nums" value="' + esc(item.BiayaAdmin != null ? item.BiayaAdmin : 0) + '" /></div>' +
+          '<div class="form-group"><label class="form-label" id="dca-harga-lbl" for="dca-harga">Harga / Lembar (Rp)</label><input id="dca-harga" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" placeholder="10.000" value="' + esc(formatRibuanInput(item.HargaSatuan || '')) + '" /></div>' +
+          '<div class="form-group"><label class="form-label" for="dca-fee">Biaya Admin (Rp)</label><input id="dca-fee" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" value="' + esc(formatRibuanInput(item.BiayaAdmin != null ? item.BiayaAdmin : 0)) + '" /></div>' +
         '</div>' +
         '<div class="formula-preview-box" id="dca-formula-preview">Total Nominal: <b>Rp 0</b></div>' +
         (!editItem ? (
@@ -837,8 +877,8 @@
         if (!tick.value || tick.value === 'BBCA' || tick.value === 'BTC') tick.value = 'ANTAM';
       }
       var u = Number($('#dca-unit').value) || 0;
-      var h = Number($('#dca-harga').value) || 0;
-      var fee = Number($('#dca-fee').value) || 0;
+      var h = parseUang($('#dca-harga').value) || 0;
+      var fee = parseUang($('#dca-fee').value) || 0;
       var ef = global.CFLogic.unitEfektif(curAset, u);
       var tot = global.CFLogic.hitungNominalDCA(curAset, curAksi, u, h, fee);
       var ket = curAset === 'Saham' ? (u + ' Lot × 100 = ' + ef + ' lembar') : (global.CFLogic.formatUnit(curAset, u));
@@ -867,7 +907,7 @@
     $('#dca-batal').onclick = tutupModal;
     $('#dca-simpan').onclick = function () {
       var u = Number($('#dca-unit').value);
-      var h = Number($('#dca-harga').value);
+      var h = parseUang($('#dca-harga').value);
       var ticker = String($('#dca-ticker').value || '').trim().toUpperCase();
       if (!ticker) return toast('Ticker aset wajib diisi.', 'error');
       if (!u || u <= 0) return toast('Jumlah unit harus lebih dari 0.', 'error');
@@ -882,7 +922,7 @@
         aksi: curAksi,
         jumlahUnit: u,
         hargaSatuan: h,
-        biayaAdmin: Number($('#dca-fee').value) || 0,
+        biayaAdmin: parseUang($('#dca-fee').value) || 0,
         pelaku: $('#dca-pelaku').value,
         sumberKas: (!editItem && $('#dca-sumber-kas')) ? $('#dca-sumber-kas').value : '',
         catatan: $('#dca-catatan').value.trim()
@@ -923,11 +963,11 @@
         '</div>' +
         '<div class="form-grid-3">' +
           '<div class="form-group"><label class="form-label" for="div-tgl">Tanggal Pembayaran</label><input id="div-tgl" type="date" class="form-input" value="' + esc(item.Tanggal || hariIni()) + '" /></div>' +
-          '<div class="form-group"><label class="form-label" for="div-dps">Dividen / Lembar (Rp)</label><input id="div-dps" type="number" step="any" min="0" class="form-input tabular-nums" value="' + esc(item.DividenPerSaham || '') + '" placeholder="250" /></div>' +
+          '<div class="form-group"><label class="form-label" for="div-dps">Dividen / Lembar (Rp)</label><input id="div-dps" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" value="' + esc(formatRibuanInput(item.DividenPerSaham || '')) + '" placeholder="250" /></div>' +
           '<div class="form-group"><label class="form-label" for="div-lembar">Jumlah Lembar Saham</label><input id="div-lembar" type="number" step="1" min="1" class="form-input tabular-nums" value="' + esc(item.JumlahLembar || '') + '" placeholder="1000" /></div>' +
         '</div>' +
         '<div class="form-grid-2">' +
-          '<div class="form-group"><label class="form-label" for="div-pajak">Pajak Dividen (Rp)</label><input id="div-pajak" type="number" step="1" min="0" class="form-input tabular-nums" value="' + esc(item.Pajak != null ? item.Pajak : 0) + '" /></div>' +
+          '<div class="form-group"><label class="form-label" for="div-pajak">Pajak Dividen (Rp)</label><input id="div-pajak" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" value="' + esc(formatRibuanInput(item.Pajak != null ? item.Pajak : 0)) + '" /></div>' +
           '<div class="form-group"><label class="form-label" for="div-dompet">Dompet Tujuan</label><select id="div-dompet" class="form-select">' +
             sumberList.map(function (s) { return '<option value="' + esc(s) + '" ' + (item.DompetTujuan === s ? 'selected' : '') + '>' + esc(s) + '</option>'; }).join('') +
           '</select></div>' +
@@ -946,9 +986,9 @@
       '<button type="button" class="btn btn-primary" id="div-simpan">' + (editItem ? 'Simpan Perubahan' : 'Simpan Dividen') + '</button>', true);
 
     function updateDivPreview() {
-      var dps = Number($('#div-dps').value) || 0;
+      var dps = parseUang($('#div-dps').value) || 0;
       var lbr = Math.round(Number($('#div-lembar').value) || 0);
-      var pajak = Math.round(Number($('#div-pajak').value) || 0);
+      var pajak = Math.round(parseUang($('#div-pajak').value) || 0);
       var bruto = Math.round(dps * lbr);
       var bersih = Math.max(0, bruto - pajak);
       $('#div-preview').innerHTML =
@@ -971,9 +1011,9 @@
     $('#div-batal').onclick = tutupModal;
     $('#div-simpan').onclick = function () {
       var ticker = String($('#div-ticker').value || '').trim().toUpperCase();
-      var dps = Number($('#div-dps').value);
+      var dps = parseUang($('#div-dps').value);
       var lbr = Math.round(Number($('#div-lembar').value) || 0);
-      var pajak = Math.round(Number($('#div-pajak').value) || 0);
+      var pajak = Math.round(parseUang($('#div-pajak').value) || 0);
       var bruto = Math.round(dps * lbr);
       if (!ticker) return toast('Ticker saham wajib diisi.', 'error');
       if (!dps || dps <= 0) return toast('Dividen per saham harus > 0.', 'error');
@@ -1025,8 +1065,8 @@
         '</div>' +
         '<div class="form-grid-3">' +
           '<div class="form-group"><label class="form-label" for="reinv-lot">Jumlah Lot (1 Lot = 100 lbr)</label><input id="reinv-lot" type="number" step="any" min="0" class="form-input tabular-nums" placeholder="1" /></div>' +
-          '<div class="form-group"><label class="form-label" for="reinv-harga">Harga / Lembar (Rp)</label><input id="reinv-harga" type="number" step="any" min="0" class="form-input tabular-nums" placeholder="9500" /></div>' +
-          '<div class="form-group"><label class="form-label" for="reinv-fee">Biaya Transaksi (Rp)</label><input id="reinv-fee" type="number" step="1" min="0" class="form-input tabular-nums" value="0" /></div>' +
+          '<div class="form-group"><label class="form-label" for="reinv-harga">Harga / Lembar (Rp)</label><input id="reinv-harga" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" placeholder="9.500" /></div>' +
+          '<div class="form-group"><label class="form-label" for="reinv-fee">Biaya Transaksi (Rp)</label><input id="reinv-fee" type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" value="0" /></div>' +
         '</div>' +
         '<div class="formula-preview-box" id="reinv-preview">Menghitung...</div>' +
         '<div class="form-grid-2">' +
@@ -1049,8 +1089,8 @@
     function updateReinvPreview() {
       var d = curDivObj();
       var lot = Number($('#reinv-lot').value) || 0;
-      var hrg = Number($('#reinv-harga').value) || 0;
-      var fee = Number($('#reinv-fee').value) || 0;
+      var hrg = parseUang($('#reinv-harga').value) || 0;
+      var fee = parseUang($('#reinv-fee').value) || 0;
       var lembar = Math.round(lot * 100);
       var total = global.CFLogic.hitungNominalDCA('Saham', 'Beli', lot, hrg, fee);
       var sisa = d.SisaDana - total;
@@ -1072,8 +1112,8 @@
     $('#reinv-simpan').onclick = function () {
       var d = curDivObj();
       var lot = Number($('#reinv-lot').value);
-      var hrg = Number($('#reinv-harga').value);
-      var fee = Number($('#reinv-fee').value) || 0;
+      var hrg = parseUang($('#reinv-harga').value);
+      var fee = parseUang($('#reinv-fee').value) || 0;
       var ticker = String($('#reinv-ticker').value || '').trim().toUpperCase();
       if (!ticker) return toast('Ticker saham tujuan wajib diisi.', 'error');
       if (!lot || lot <= 0 || !hrg || hrg <= 0) return toast('Lot dan harga beli harus > 0.', 'error');
@@ -1123,7 +1163,7 @@
     var rowsHtml = list.map(function (h, idx) {
       return '<div class="form-grid-3" style="align-items:end;padding-bottom:10px;border-bottom:1px solid var(--border);">' +
         '<div class="form-group"><label class="form-label">' + esc(h.Ticker) + ' (' + esc(h.Aset) + ')</label><input type="text" class="form-input" value="' + esc(h.NamaAset || h.Ticker) + '" data-h-nama="' + idx + '" /></div>' +
-        '<div class="form-group"><label class="form-label">Harga / ' + esc(h.Satuan || 'unit') + '</label><input type="number" step="any" class="form-input tabular-nums" value="' + esc(h.HargaTerkini) + '" data-h-val="' + idx + '" /></div>' +
+        '<div class="form-group"><label class="form-label">Harga / ' + esc(h.Satuan || 'unit') + '</label><input type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" value="' + esc(formatRibuanInput(h.HargaTerkini)) + '" data-h-val="' + idx + '" /></div>' +
         '<div class="form-group"><label class="form-label">Sumber</label><select class="form-select" data-h-src="' + idx + '">' +
           ['Manual', 'Formula', 'API'].map(function (s) { return '<option value="' + s + '" ' + (h.SumberHarga === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') +
         '</select></div>' +
@@ -1141,7 +1181,7 @@
           aset: h.Aset,
           ticker: h.Ticker,
           namaAset: $('[data-h-nama="' + idx + '"]').value.trim() || h.Ticker,
-          hargaTerkini: Number($('[data-h-val="' + idx + '"]').value) || 0,
+          hargaTerkini: parseUang($('[data-h-val="' + idx + '"]').value) || 0,
           satuan: h.Satuan,
           sumberHarga: $('[data-h-src="' + idx + '"]').value
         };
@@ -2740,16 +2780,17 @@
                       '<div class="set3-mgmt-meta tabular-nums">Saldo Saat Ini: <b>' + esc(global.CFLogic.formatIDR(curBal)) + '</b> &bull; ' + cnt + ' transaksi</div>' +
                     '</div>' +
                     '<div class="set3-mgmt-actions">' +
-                      '<input type="number" step="1" class="form-input tabular-nums" style="width:130px" data-saldo-dompet="' + esc(w) + '" value="' + (Number(saldoAwalMap[w]) || 0) + '" title="Saldo Awal (Rp)" />' +
+                      '<input type="text" inputmode="numeric" class="form-input tabular-nums cf-money-input" style="width:130px" data-saldo-dompet="' + esc(w) + '" value="' + esc(formatRibuanInput(Number(saldoAwalMap[w]) || 0)) + '" title="Saldo Awal (Rp)" />' +
                       '<button type="button" class="icon-btn-sm" data-w-edit="' + idx + '" title="Ubah Nama">' + global.Ikon('edit', 15) + '</button>' +
                       '<button type="button" class="icon-btn-sm text-critical" data-w-del="' + idx + '" ' + (cnt > 0 ? 'disabled title="Tidak dapat dihapus karena masih memiliki transaksi"' : 'title="Arsipkan / Hapus"') + '>' + global.Ikon('trash', 15) + '</button>' +
                     '</div>' +
                   '</div>';
                 }).join('');
+                ikatInputRibuan(wWrap);
                 $$('[data-saldo-dompet]', wWrap).forEach(function (inp) {
-                  inp.oninput = function () {
-                    saldoAwalMap[inp.getAttribute('data-saldo-dompet')] = Number(inp.value) || 0;
-                  };
+                  inp.addEventListener('input', function () {
+                    saldoAwalMap[inp.getAttribute('data-saldo-dompet')] = parseUang(inp.value) || 0;
+                  });
                 });
                 $$('[data-w-edit]', wWrap).forEach(function (b) {
                   b.onclick = function () {
@@ -2867,7 +2908,7 @@
             };
             $('#pg-save-kat', root).onclick = function () {
               $$('[data-saldo-dompet]', root).forEach(function (inp) {
-                saldoAwalMap[inp.getAttribute('data-saldo-dompet')] = Number(inp.value) || 0;
+                saldoAwalMap[inp.getAttribute('data-saldo-dompet')] = parseUang(inp.value) || 0;
               });
               global.T('pengaturan.simpan', {
                 DaftarKategoriPemasukan: JSON.stringify(katMasuk),
