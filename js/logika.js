@@ -1040,7 +1040,12 @@
       }
       if (act === 'pengaturan.simpan') {
         Object.keys(pay).forEach(function (k) {
-          if (k !== '_sesudah') store.pengaturan[k] = pay[k];
+          if (k === '_sesudah' || k === 'clientTxId') return;
+          var v = pay[k];
+          if (/^(Daftar|SaldoAwalDompet)/.test(k) && typeof v === 'string') {
+            try { v = JSON.parse(v); } catch (e) {}
+          }
+          store.pengaturan[k] = v;
         });
         saveDemoStore(store);
         return { ok: true, data: { pengaturan: store.pengaturan, pesan: 'Pengaturan disimpan (Mode Demo).' } };

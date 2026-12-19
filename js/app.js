@@ -160,6 +160,17 @@
     });
   }
 
+  function parseListPeng(val, fallback) {
+    if (Array.isArray(val) && val.length) return val.slice();
+    if (typeof val === 'string' && val.trim().charAt(0) === '[') {
+      try {
+        var arr = JSON.parse(val);
+        if (Array.isArray(arr) && arr.length) return arr;
+      } catch (e) {}
+    }
+    return fallback.slice();
+  }
+
   function badgePelaku(p) {
     var cls = p === 'Istri' ? 'badge-istri' : (p === 'Suami' ? 'badge-suami' : (p === 'Anak' ? 'badge-warning' : 'badge-bersama'));
     return '<span class="badge ' + cls + '">' + esc(p || 'Bersama') + '</span>';
@@ -733,8 +744,8 @@
   function bukaModalDarurat(bundle, defaultTipe) {
     var peng = (bundle && bundle.pengaturan) || {};
     var sesi = global.Sesi.aktif();
-    var instList = Array.isArray(peng.DaftarInstrumenDarurat) ? peng.DaftarInstrumenDarurat : ['RDPU Bibit', 'Bank Jago Kantong Darurat', 'Deposito'];
-    var sumberList = Array.isArray(peng.DaftarSumberDana) ? peng.DaftarSumberDana : ['Rekening Bersama', 'Rekening Suami', 'Rekening Istri', 'Dompet Digital', 'Tunai'];
+    var instList = parseListPeng(peng.DaftarInstrumenDarurat, ['RDPU / Reksa Dana', 'Kantong Darurat Bank', 'Deposito', 'Tabungan Bersama', 'Tunai (Cash)', 'Lainnya']);
+    var sumberList = parseListPeng(peng.DaftarSumberDana, ['Rekening Bersama', 'Rekening Suami', 'Rekening Istri', 'Dompet Digital', 'Tunai']);
     var curTipe = defaultTipe || 'Setor';
 
     var html =
