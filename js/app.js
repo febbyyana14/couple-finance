@@ -1595,7 +1595,6 @@
               '<div><h1 class="page-title">Arus Kas Rumah Tangga</h1><p class="page-subtitle">Pantau pemasukan, pengeluaran, dan mutasi keluarga secara transparan.</p></div>' +
               '<div class="page-actions">' +
                 '<button type="button" class="btn btn-primary" id="ak-add-btn">' + global.Ikon('plus', 16) + '<span>Catat Transaksi</span></button>' +
-                '<button type="button" class="btn btn-secondary" id="ak-csv-btn">' + global.Ikon('download', 16) + '<span>Export CSV</span></button>' +
                 '<button type="button" class="btn btn-secondary" id="ak-pdf-btn">' + global.Ikon('printer', 16) + '<span>Laporan PDF</span></button>' +
               '</div>' +
             '</div>' +
@@ -1723,13 +1722,6 @@
           var addBtn = $('#ak-add-btn', root);
           if (addBtn) addBtn.onclick = function () { bukaModalArusKas(bundle, null, 'Pengeluaran'); };
           if ($('#ak-empty-add', root)) $('#ak-empty-add', root).onclick = function () { bukaModalArusKas(bundle, null, 'Pengeluaran'); };
-
-          $('#ak-csv-btn', root).onclick = function () {
-            unduhCSV('CoupleFinance_ArusKas_' + (st.ym || 'Semua') + '.csv',
-              ['ID', 'Tanggal', 'Tipe', 'Kategori', 'SifatPengeluaran', 'Nominal', 'SumberDana', 'DompetTujuan', 'Pelaku', 'Catatan'],
-              cf.rows.map(function (r) { return [r.ID, r.Tanggal, r.Tipe, r.Kategori, r.SifatPengeluaran, r.Nominal, r.SumberDana, r.DompetTujuan, r.Pelaku, r.Catatan]; })
-            );
-          };
 
           $('#ak-pdf-btn', root).onclick = function () {
             cetakLaporanBulananA4(bundle, st.ym === 'ALL' ? (periodes[0] && periodes[0].ym) : st.ym);
@@ -2107,7 +2099,6 @@
                 '<div class="page-actions">' +
                   '<button type="button" class="btn btn-primary" id="dca-add-btn">' + global.Ikon('plus', 16) + '<span>Catat Beli/Jual</span></button>' +
                   '<button type="button" class="btn btn-secondary" id="dca-harga-btn">' + global.Ikon('refresh', 16) + '<span>Update Harga Pasar</span></button>' +
-                  '<button type="button" class="btn btn-secondary" id="dca-csv-btn">' + global.Ikon('download', 16) + '<span>Export CSV</span></button>' +
                 '</div>' +
                 (lastSync ? '<div class="dca2-sync-caption"><span class="dca2-sync-dot"></span><span>Terakhir sinkron: ' + esc(lastSync) + '</span></div>' : '') +
               '</div>' +
@@ -2252,12 +2243,6 @@
         ctx.nanti(function (root) {
           $('#dca-add-btn', root).onclick = function () { bukaModalDCA(bundle, tabAset === 'Semua' ? 'Saham' : tabAset); };
           $('#dca-harga-btn', root).onclick = function () { bukaModalUpdateHarga(bundle); };
-          $('#dca-csv-btn', root).onclick = function () {
-            unduhCSV('CoupleFinance_PortofolioDCA.csv',
-              ['ID', 'Tanggal', 'Aset', 'Ticker', 'Aksi', 'JumlahUnit', 'HargaSatuan', 'BiayaAdmin', 'TotalNominal', 'Pelaku', 'Catatan'],
-              dca.riwayat.map(function (tx) { return [tx.ID, tx.Tanggal, tx.Aset, tx.Ticker, tx.Aksi, tx.JumlahUnit, tx.HargaSatuan, tx.BiayaAdmin, tx.TotalNominal, tx.Pelaku, tx.Catatan]; })
-            );
-          };
           $$('[data-dca-tab]', root).forEach(function (b) {
             b.onclick = function () { global.Router.HST.dcaTab = b.getAttribute('data-dca-tab'); global.Router.segarkanDiam(); };
           });
