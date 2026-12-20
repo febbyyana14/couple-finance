@@ -2207,8 +2207,15 @@
             '</div>' +
 
             '<!-- Riwayat Transaksi Investasi -->' +
-            '<div class="card card-flush">' +
-              '<div class="table-section-head"><h2 class="card-title">Riwayat Transaksi Investasi</h2><span class="card-subtitle">' + dca.riwayat.length + ' transaksi</span></div>' +
+            (function () {
+              var btcFixList = dca.riwayat.filter(function (tx) {
+                return tx.Aset === 'BTC' && Number(tx.JumlahUnit) > 0 && Number(tx.HargaSatuan) > 0 && Number(tx.HargaSatuan) < 20000000 && Number(tx.TotalNominal) < 50000;
+              });
+              return '<div class="card card-flush">' +
+                '<div class="table-section-head"><div><h2 class="card-title">Riwayat Transaksi Investasi</h2><span class="card-subtitle">' + dca.riwayat.length + ' transaksi</span></div>' +
+                (btcFixList.length ? '<button type="button" class="btn btn-secondary btn-sm" id="dca-fix-btc-btn">Perbaiki ' + btcFixList.length + ' Data BTC Lama</button>' : '') +
+                '</div>';
+            })() +
               (dca.riwayat.length ? (
                 '<div class="desktop-table-wrap"><table class="data-table"><thead><tr><th>No</th><th>Tanggal</th><th>Aksi</th><th>Aset / Ticker</th><th class="num-right">Unit</th><th class="num-right">Harga Satuan</th><th class="num-right">Total Nominal</th><th>Pelaku</th><th class="num-right">Aksi</th></tr></thead><tbody>' +
                   dca.riwayat.map(function (tx, idx) {
@@ -2252,6 +2259,45 @@
           $$('[data-dca-tab]', root).forEach(function (b) {
             b.onclick = function () { global.Router.HST.dcaTab = b.getAttribute('data-dca-tab'); global.Router.segarkanDiam(); };
           });
+          if ($('#dca-fix-btc-btn', root)) {
+            $('#dca-fix-btc-btn', root).onclick = function () {
+              var fixList = dca.riwayat.filter(function (tx) {
+                return tx.Aset === 'BTC' && Number(tx.JumlahUnit) > 0 && Number(tx.HargaSatuan) > 0 && Number(tx.HargaSatuan) < 20000000 && Number(tx.TotalNominal) < 50000;
+              });
+              if (!fixList.length) return;
+              if (!confirm('Ditemukan ' + fixList.length + ' transaksi BTC lama di mana Total Rupiah sempat tercatat sebagai Harga Satuan. Konversi otomatis sekarang agar Harga per 1 BTC & Total Nominal akurat?')) return;
+              var btn = $('#dca-fix-btc-btn', root);
+              btn.disabled = true; btn.textContent = 'Memperbaiki (0/' + fixList.length + ')...';
+              var chain = Promise.resolve();
+              fixList.forEach(function (tx, i) {
+                chain = chain.then(function () {
+                  btn.textContent = 'Memperbaiki (' + (i + 1) + '/' + fixList.length + ')...';
+                  var newHarga = Math.round(Number(tx.HargaSatuan) / Number(tx.JumlahUnit));
+                  return global.T('dca.simpan', {
+                    id: tx.ID,
+                    tanggal: tx.Tanggal,
+                    aset: tx.Aset,
+                    ticker: tx.Ticker,
+                    aksi: tx.Aksi,
+                    jumlahUnit: tx.JumlahUnit,
+                    hargaSatuan: newHarga,
+                    biayaAdmin: tx.BiayaAdmin || 0,
+                    pelaku: tx.Pelaku,
+                    catatan: tx.Catatan || ''
+                  });
+                });
+              });
+              chain.then(function () {
+                return global.Q('bundle.utama', { _fresh: true }, { paksa: true });
+              }).then(function () {
+                toast(fixList.length + ' transaksi BTC lama berhasil dikonversi!', 'success');
+                global.Router.muatUlang();
+              }).catch(function (err) {
+                btn.disabled = false; btn.textContent = 'Perbaiki ' + fixList.length + ' Data BTC Lama';
+                toast(err.message, 'error');
+              });
+            };
+          }
           $$('[data-saham-sub]', root).forEach(function (b) {
             b.onclick = function () { global.Router.HST.sahamSubTab = b.getAttribute('data-saham-sub'); global.Router.segarkanDiam(); };
           });
