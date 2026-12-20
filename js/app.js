@@ -879,7 +879,7 @@
     }
 
     function updateLabelsAndPreview() {
-      var uLbl = $('#dca-unit-lbl'), hLbl = $('#dca-harga-lbl'), tick = $('#dca-ticker');
+      var uLbl = $('#dca-unit-lbl'), hLbl = $('#dca-harga-lbl');
       var modeWrap = $('#dca-mode-wrap');
       if (modeWrap) modeWrap.style.display = (curAset === 'BTC') ? 'none' : '';
       if (curAset === 'Saham') {
@@ -889,11 +889,9 @@
         curModeHarga = 'total';
         uLbl.textContent = 'Jumlah BTC (hingga 8 desimal)';
         hLbl.textContent = 'Total Rupiah (Rp)';
-        if (!tick.value || tick.value === 'BBCA' || tick.value === 'ANTAM') tick.value = 'BTC';
       } else {
         uLbl.textContent = 'Berat Emas (gram)';
         hLbl.textContent = curModeHarga === 'total' ? 'Total Rupiah Emas (Rp)' : 'Harga / Gram (Rp)';
-        if (!tick.value || tick.value === 'BBCA' || tick.value === 'BTC') tick.value = 'ANTAM';
       }
       var u = Number($('#dca-unit').value) || 0;
       var rawVal = parseUang($('#dca-harga').value) || 0;
@@ -932,7 +930,11 @@
       b.onclick = function () {
         curAset = b.getAttribute('data-aset');
         $$('#dca-aset-seg .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
-        if (curAset === 'Saham' && ($('#dca-ticker').value === 'ANTAM' || $('#dca-ticker').value === 'BTC')) $('#dca-ticker').value = 'BBCA';
+        var tickEl = $('#dca-ticker');
+        var curT = String(tickEl.value || '').trim().toUpperCase();
+        if (curAset === 'Saham' && (!curT || curT === 'ANTAM' || curT === 'BTC')) tickEl.value = 'BBCA';
+        else if (curAset === 'Emas' && (!curT || curT === 'BBCA' || curT === 'BTC')) tickEl.value = 'ANTAM';
+        else if (curAset === 'BTC' && (!curT || curT === 'BBCA' || curT === 'ANTAM')) tickEl.value = 'BTC';
         if (!editItem) {
           curModeHarga = curAset === 'Saham' ? 'satuan' : 'total';
           $$('#dca-mode-seg .seg-btn').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-mode') === curModeHarga); });
