@@ -867,7 +867,9 @@ html.dark .profile-card.active .profile-avatar-istri {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
 }
 
 @media (min-width: 1024px) {
@@ -885,6 +887,7 @@ html.dark .profile-card.active .profile-avatar-istri {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .mobile-brand-title {
@@ -893,11 +896,21 @@ html.dark .profile-card.active .profile-avatar-istri {
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-@media (max-width: 374px) {
+@media (max-width: 639px) {
+  .topbar-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
   .mobile-brand-title {
-    font-size: 15px;
+    font-size: 14.5px;
+  }
+  #btn-lock-app,
+  #btn-logout-topbar {
+    display: none !important;
   }
 }
 
@@ -1388,6 +1401,17 @@ html.dark .bottom-nav-item.active {
   max-width: 100%;
 }
 
+@media (max-width: 440px) {
+  .bottom-nav-item {
+    padding: 6px 1px;
+    margin: 0 1px;
+  }
+  .bottom-nav-label {
+    font-size: 9.5px;
+    letter-spacing: -0.02em;
+  }
+}
+
 /* Mobile Floating Action Button (FAB) */
 .mobile-fab {
   position: fixed;
@@ -1404,6 +1428,10 @@ html.dark .bottom-nav-item.active {
   box-shadow: 0 8px 22px rgba(0, 105, 72, 0.36);
   z-index: 47;
   transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+body[data-route="dashboard"] .mobile-fab {
+  display: none;
 }
 
 .mobile-fab:active {
@@ -2363,8 +2391,23 @@ html.dark .pill-tab.active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   font-size: 13px;
+}
+
+.donut-legend-row > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dca2-mid-grid .donut-split {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.dca2-mid-grid .donut-legend-list {
+  width: 100%;
 }
 
 .donut-legend-left {

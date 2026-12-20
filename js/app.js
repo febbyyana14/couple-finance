@@ -3157,6 +3157,7 @@
 
     // Router active nav highlight
     global.Router.onNavigate = function (id) {
+      document.body.setAttribute('data-route', id || 'dashboard');
       $$('.sidebar-link, .bottom-nav-item').forEach(function (a) {
         a.classList.toggle('active', a.getAttribute('data-route') === id);
       });
