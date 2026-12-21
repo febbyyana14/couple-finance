@@ -1286,8 +1286,30 @@
         var trenNet = sum.cf.tren6Bulan.map(function (t, i) { return Math.max(0, (t.masuk || 0) - (t.keluar || 0)) + (i * 100000); });
         var healthGood = sum.health ? (sum.health.status === 'Sangat Baik' || sum.health.status === 'Sehat') : (sum.statusSehat === 'Sehat');
 
+        var sesiAktif = global.Sesi.aktif();
+        var profilAktif = (sesiAktif && sesiAktif.me && sesiAktif.me.profil) || 'Suami';
+        var pengApp = (bundle && bundle.pengaturan) || {};
+        var namaSapaan = profilAktif === 'Istri' ? (pengApp.NamaIstri || 'Istri') : (pengApp.NamaSuami || 'Suami');
+        var jamSkrg = new Date().getHours();
+        var teksSalam = jamSkrg >= 5 && jamSkrg < 11 ? 'Selamat pagi' : (jamSkrg >= 11 && jamSkrg < 15 ? 'Selamat siang' : (jamSkrg >= 15 && jamSkrg < 19 ? 'Selamat sore' : 'Selamat malam'));
+        var tglSapaan = '';
+        try {
+          tglSapaan = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+        } catch (e) {
+          tglSapaan = hariIni();
+        }
+
         ctx.el.innerHTML =
           '<div class="dash3-stack">' +
+            '<!-- 0. INLINE GREETING BAR -->' +
+            '<div class="dash3-greeting" aria-label="Sapaan Pengguna">' +
+              '<div class="dash3-greeting-main">' +
+                '<h1 class="dash3-greeting-title">' + esc(teksSalam) + ', <span class="dash3-greeting-name">' + esc(namaSapaan) + '</span></h1>' +
+                '<p class="dash3-greeting-sub">' + esc(tglSapaan) + ' &bull; Pantau keuangan keluarga bersama</p>' +
+              '</div>' +
+              '<span class="badge badge-emerald dash3-greeting-badge">Akun ' + esc(profilAktif) + '</span>' +
+            '</div>' +
+
             '<!-- 1. WEALTH SUMMARY HERO BANNER -->' +
             '<section class="dash3-hero" aria-label="Ringkasan Kekayaan Pasangan">' +
               '<div class="dash3-hero-bg-spark">' + global.CFCharts.sparklineArea(trenNet, '#6EE7B7', 120) + '</div>' +

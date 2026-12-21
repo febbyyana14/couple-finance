@@ -5520,3 +5520,54 @@ html.dark .auth3-key-del:hover {
     flex-wrap: wrap;
   }
 }
+
+/* Dashboard Inline Greeting */
+.dash3-greeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 0;
+}
+
+.dash3-greeting-main {
+  min-width: 0;
+}
+
+.dash3-greeting-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin: 0;
+}
+
+.dash3-greeting-name {
+  color: var(--primary);
+}
+
+.dash3-greeting-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 3px 0 0;
+  line-height: 1.35;
+}
+
+.dash3-greeting-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .dash3-greeting-title {
+    font-size: 17px;
+  }
+  .dash3-greeting-sub {
+    font-size: 11.5px;
+  }
+  .dash3-greeting-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+}
